@@ -86,17 +86,23 @@ class BouncingBallElement extends AnimationElement {
         this.yvelocity += gravity;
         y = o_y + this.yvelocity;
         const angle = 0;
-        if(y === this.parentElement.offsetHeight) {
+        // y is the ball's top edge, so it can reach at most the
+        // container height minus the ball's own height. Bouncing at
+        // the full container height would put the ball's bottom edge
+        // one diameter below the container's bottom.
+        const ballHeight = this.offsetHeight || (this.radius * 2) || 40;
+        const parentHeight = this.parentElement ? this.parentElement.offsetHeight : 0;
+        const floor = Math.max(0, parentHeight - ballHeight);
+        if(y === floor) {
             this.yvelocity *= -1;
         }
         // collision detection
-        else if(y > this.parentElement.offsetHeight ) {
-            const ydelta = y - this.parentElement.offsetHeight;
-            // calculate time when ball bounces at parentElement offset height.
-            let bouncetime = Math.sqrt(this.parentElement.offsetHeight * 2 / gravity);
-            // set real y to offset height
-            y = this.parentElement.offsetHeight;
-            // set velocity to what it would be at the offsetheight, then make it go the reverse direction.
+        else if(y > floor ) {
+            // calculate time when ball bounces at the floor.
+            let bouncetime = Math.sqrt(floor * 2 / gravity);
+            // set real y to the floor (ball bottom touching container bottom)
+            y = floor;
+            // set velocity to what it would be at the floor, then make it go the reverse direction.
             this.yvelocity = gravity * bouncetime;
             this.yvelocity *= -1;
         }
